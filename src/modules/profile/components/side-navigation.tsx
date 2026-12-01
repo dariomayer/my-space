@@ -4,7 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { User, Briefcase, Award, GraduationCap, Sparkles } from 'lucide-react'
 
-const sectionIds = ['introduction', 'experience', 'certifications', 'studies', 'skills'] as const
+const sectionIds = ['introduction', 'skills', 'experience', 'certifications', 'studies'] as const
+type SectionId = (typeof sectionIds)[number]
+
+// Attiva la sezione quando il suo inizio arriva poco sotto il centro della finestra.
+const activeSectionViewportRatio = 0.55
+const scrollTargetOffset = 48
 
 const sectionIcons = {
   introduction: User,
@@ -15,40 +20,49 @@ const sectionIcons = {
 } as const
 
 export function SideNavigation() {
-  const [activeSection, setActiveSection] = useState<string>('introduction')
+  const [activeSection, setActiveSection] = useState<SectionId>('introduction')
   const { t } = useTranslation('profile')
 
-  const sections = [
-    { id: 'introduction', label: t('sections.introduction', { defaultValue: 'Introduction' }) },
-    { id: 'skills', label: t('sections.skills') },
-    { id: 'experience', label: t('sections.experience') },
-    {id: 'certifications', label: t('sections.certifications')},
-    { id: 'studies', label: t('sections.studies') },
-  ]
+  const sections = sectionIds.map((id) => ({ id, label: t(`sections.${id}`) }))
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollPosition = window.scrollY + 150
-      for (const id of sectionIds) {
+      const visibleSections = sectionIds.flatMap((id) => {
         const element = document.getElementById(id)
-        if (element) {
-          const { offsetTop, offsetHeight } = element
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveSection(id)
-            break
-          }
+        return element ? [{ id, top: element.getBoundingClientRect().top }] : []
+      })
+      if (!visibleSections.length) return
+
+      // L'ultima sezione può essere troppo corta per arrivare alla soglia in alto.
+      const atPageEnd = window.scrollY > 0 &&
+        Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight
+      if (atPageEnd) {
+        setActiveSection(visibleSections[visibleSections.length - 1].id)
+        return
+      }
+
+      const activeSectionThreshold = window.innerHeight * activeSectionViewportRatio
+      let currentSection = visibleSections[0].id
+      for (const section of visibleSections) {
+        if (section.top <= activeSectionThreshold) {
+          currentSection = section.id
         }
       }
+      setActiveSection(currentSection)
     }
-    window.addEventListener('scroll', handleScroll)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', handleScroll)
     handleScroll()
-    return () => window.removeEventListener('scroll', handleScroll)
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleScroll)
+    }
   }, [])
 
-  const scrollToSection = (id: string) => {
+  const scrollToSection = (id: SectionId) => {
     const element = document.getElementById(id)
     if (element) {
-      const offsetTop = element.offsetTop - 48
+      const offsetTop = window.scrollY + element.getBoundingClientRect().top - scrollTargetOffset
       window.scrollTo({ top: offsetTop, behavior: 'smooth' })
     }
   }
@@ -73,6 +87,7 @@ export function SideNavigation() {
               <button
                 key={section.id}
                 onClick={() => scrollToSection(section.id)}
+                aria-current={isActive ? 'location' : undefined}
                 className={cn(
                   'relative text-left text-md transition-all duration-300 pl-6 pr-3 py-4 group h-[56px] flex items-center cursor-pointer',
                   isActive ? 'text-primary' : 'text-muted-foreground/70 hover:text-foreground',
@@ -99,11 +114,12 @@ export function SideNavigation() {
         <div className="relative flex items-center gap-1 px-2 py-2 bg-background/40 backdrop-blur-sm border border-border/40 rounded-2xl">
           {sections.map((section) => {
             const isActive = activeSection === section.id
-            const Icon = sectionIcons[section.id as keyof typeof sectionIcons]
+            const Icon = sectionIcons[section.id]
             return (
               <button
                 key={section.id}
                 onClick={() => scrollToSection(section.id)}
+                aria-current={isActive ? 'location' : undefined}
                 className={cn(
                   'relative p-2.5 rounded-xl transition-colors cursor-pointer',
                   isActive 

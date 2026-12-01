@@ -22,6 +22,8 @@ La [cookie policy pubblica](https://www.iubenda.com/privacy-policy/94157635/cook
 
 ## Comportamento adottato
 
+La configurazione locale imposta `localConsentDomainExact: true` prima del widget remoto, per salvare il cookie solo sull'host corrente. Senza questa opzione, la libreria servita calcola `.pages.dev` come dominio del cookie per `dariopratola.pages.dev`: il browser lo rifiuta perché è un suffisso pubblico. Il timestamp rimane disponibile in memoria dopo la scelta, ma al successivo caricamento la preferenza non è più presente. La [documentazione del dominio di consenso](https://www.iubenda.com/en/help/1205-how-to-configure-your-cookie-solution-advanced-guide-2/#local-consent-domain-and-path) descrive le opzioni per evitare la ricomparsa del banner quando il dominio predefinito non è appropriato. La preferenza resta gestita da iubenda, con la scadenza configurata dal widget; non viene aggiunto un salvataggio parallelo in `localStorage`.
+
 Il banner viene mostrato anche alla prima visita con soli cookie necessari, come richiesto dal proprietario. In `index.html`, prima del widget remoto, il callback `onReady` verifica le preferenze tramite l'[API iubenda](https://www.iubenda.com/en/help/1205-how-to-configure-your-cookie-solution-advanced-guide-2/): se manca il `timestamp` di una scelta salvata, richiama `showBanner()`. Non usa `isPreferenceExpressed()`, che con la sola categoria necessaria risulta già vero. Se il banner è già presente, non lo apre una seconda volta. Dopo aver accettato, rifiutato o salvato le preferenze con i controlli iubenda, le visite successive rispettano la scelta memorizzata. Se la scelta viene cancellata o invalidata, il banner torna a comparire.
 
 Il footer contiene “Preferenze cookie” in italiano e “Cookie preferences” in inglese, con lo stesso aspetto dei due badge iubenda: fondo bianco, bordo grigio, angoli leggermente arrotondati e simbolo verde. Gli stili sono ripresi dal foglio ufficiale `https://cdn.iubenda.com/iubenda_badge.css`, con una classe dedicata per evitare che il loader delle policy intercetti il clic sulle preferenze. Il comando usa `showBanner()` per aprire il banner su richiesta, anche dopo una precedente scelta.
@@ -42,6 +44,7 @@ Non vengono aggiunte categorie inesistenti, cancellate preferenze o espressi con
 4. Verificare anche la navigazione da tastiera e la disposizione del footer su schermi piccoli.
 5. Selezionare il link con il widget bloccato dagli strumenti di sviluppo: deve restare accessibile la cookie policy.
 6. In una nuova sessione privata, verificare che il banner appaia automaticamente anche con la sola categoria “Necessari”. Dopo aver accettato, rifiutato o salvato le preferenze, ricaricare: il banner non deve riaprirsi automaticamente. Senza una scelta salvata, deve riapparire al successivo caricamento.
+   Negli strumenti di sviluppo, verificare che il cookie `_iub_cs-s4381176` sia salvato sull'host corrente, senza tentativi di scrittura su `.pages.dev`.
 7. Se in futuro vengono aggiunti servizi che richiedono consenso, aggiornarli realmente nella policy e nel configuratore iubenda e verificare sia la richiesta iniziale sia il blocco preventivo.
 
 ## Verifiche svolte e limiti
@@ -55,3 +58,11 @@ Non vengono aggiunte categorie inesistenti, cancellate preferenze o espressi con
 - `pnpm typecheck`: quattro errori preesistenti nei loader dei contenuti `education.ts` e `experiences.ts`, estranei all'integrazione iubenda.
 - Verifica reale in Chrome sul sito locale: banner mostrato all'accesso iniziale, rifiuto salvato e rispettato dopo il ricaricamento, riapertura dal footer e stile del pulsante controllati. Il collegamento browser integrato non era disponibile; la verifica è stata eseguita tramite il controllo nativo di Chrome. La disposizione su schermi piccoli e il sito pubblicato restano da verificare.
 - Modifiche preparate nel checkout locale; nessun deploy o aggiornamento dell'account iubenda eseguito.
+
+### Correzione della persistenza su Cloudflare Pages
+
+- Problema riprodotto in Chrome sul sito pubblico: dopo “Accetta”, `getPreferences()` contiene il timestamp ma il cookie `_iub_cs-s4381176` è assente.
+- Confermata nella libreria `core-it.js` 1.110.1 la selezione errata del dominio `.pages.dev` e l'omissione dell'attributo `Domain` con `localConsentDomainExact: true`.
+- Verifica temporanea nella sola scheda del sito pubblico: applicando l'opzione all'istanza caricata e accettando dal banner, il cookie viene salvato; dopo il ricaricamento il banner resta chiuso. Nessuna modifica al sito remoto o all'account iubenda.
+- Versione locale aggiornata verificata tramite controllo nativo di Chrome: reset delle sole preferenze iubenda sul server locale, prima visita con banner, accettazione e ricaricamento senza banner, riapertura dal footer, rifiuto e ricaricamento senza banner.
+- La correzione nel repository richiede una nuova pubblicazione per essere applicata a tutti i visitatori.

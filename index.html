@@ -8,6 +8,8 @@
       // Configura il primo accesso prima che il widget iubenda si inizializzi.
       window._iub = window._iub || [];
       window._iub.csConfiguration = {
+        // Cookie limitato all'host corrente: pages.dev è un suffisso pubblico.
+        localConsentDomainExact: true,
         floatingPreferencesButtonDisplay: false,
         banner: {
           position: 'float-bottom-right',
