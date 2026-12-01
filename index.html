@@ -4,7 +4,32 @@
 
   <head>
     <meta charset="UTF-8" />
-<script type="text/javascript" src="https://embeds.iubenda.com/widgets/0c80d40d-56ce-4ba1-aa1b-d0cd691873f2.js"></script>
+    <script>
+      // Configura il primo accesso prima che il widget iubenda si inizializzi.
+      window._iub = window._iub || [];
+      window._iub.csConfiguration = {
+        floatingPreferencesButtonDisplay: false,
+        banner: {
+          position: 'float-bottom-right',
+          fontSize: '16px',
+          showPurposesToggles: false
+        },
+        callback: {
+          onReady: function () {
+            var api = window._iub.cs && window._iub.cs.api;
+            if (!api || document.getElementById('iubenda-cs-banner')) return;
+
+            // Con soli cookie necessari isPreferenceExpressed() è già true:
+            // il timestamp distingue invece una scelta effettivamente salvata.
+            var preferences = api.getPreferences();
+            if (!preferences || !preferences.timestamp) api.showBanner();
+          }
+        }
+      };
+    </script>
+    <!-- Il widget remoto carica configurazione, blocco preventivo e Cookie Solution.
+         Non aggiungere un secondo loader iubenda_cs.js. -->
+    <script src="https://embeds.iubenda.com/widgets/0c80d40d-56ce-4ba1-aa1b-d0cd691873f2.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Dario Pratola | Resume</title>

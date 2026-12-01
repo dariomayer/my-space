@@ -127,10 +127,28 @@ body {
   background-image: radial-gradient(ellipse at center, transparent 0%, transparent 60%, var(--background) 100%);
 }
 
-/* .iub__us-widget {
-  position: fixed !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  transform: none !important;
-} */
+/* Stesso aspetto dei badge iubenda, senza il loader delle policy sul link preferenze. */
+.cookie-preferences-button {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 4px 8px 4px 20px;
+  border-radius: 3px;
+  font: bold 11px/1.25 -apple-system, sans-serif;
+  white-space: nowrap;
+  text-decoration: none;
+  color: rgb(0 0 0 / 65%);
+  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%231CC691' fill-rule='evenodd' d='M16 7a4 4 0 0 1 2.627 7.016L19.5 25h-7l.873-10.984A4 4 0 0 1 16 7z'/%3E%3C/svg%3E") no-repeat top left / 21px 21px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%), 0 1px 1px -1px rgb(0 0 0 / 15%);
+}
+
+.cookie-preferences-button:hover { background-color: #ddd; }
+.cookie-preferences-button:active { background-color: #ccc; }
+.cookie-preferences-button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* iubenda può forzare il widget anche con floatingPreferencesButtonDisplay: false.
+   Le preferenze restano accessibili dal footer; banner e policy restano visibili. */
+@layer base {
+  html body .iubenda-tp-btn.iubenda-cs-preferences-link {
+    display: none !important;
+  }
+}

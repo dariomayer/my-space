@@ -71,7 +71,7 @@ export function IntroductionSection() {
                   className="inline-flex items-center gap-2 text-sm font-medium rounded-full px-3 py-1 border border-accent/70 bg-accent/10 text-foreground transition-colors hover:bg-primary/15 hover:text-primary hover:border-primary/50 focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <Github className="h-5 w-5 text-primary" />
-                  <span className="hidden sm:inline">{t('contact.github')}</span>
+                  <span className="hidden sm:inline">Github</span>
                 </a>
               </div>
             </div>

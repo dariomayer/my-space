@@ -30,6 +30,10 @@ Want to create your own professional portfolio? This template is perfect for you
 - UI modules in `src/modules/`
 - Domain logic and services in `src/shared/` separated from UI components
 
+## Privacy e cookie
+
+L'integrazione iubenda usa la configurazione remota e il link “Preferenze cookie” nel footer. La diagnosi della visualizzazione del banner e i passaggi di verifica sono in [docs/iubenda.md](docs/iubenda.md).
+
 
 ### 📝 How to Get Started:
 

@@ -1,5 +1,6 @@
 // src/modules/app/components/footer.tsx
 import { useMemo } from "react";
+import { CookieBannerLink } from "./cookie-banner-link";
 
 export function Footer() {
   const year = useMemo(() => new Date().getFullYear(), []);
@@ -7,29 +8,28 @@ export function Footer() {
   return (
     <footer className="w-full mt-8">
       <div className="max-w-5xl mx-auto px-6 md:px-12 lg:px-16 xl:px-24">
-        <div className="flex items-center justify-between gap-4 rounded-2xl border border-border/40 bg-background/40 backdrop-blur-sm px-4 py-3 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border/40 bg-background/40 backdrop-blur-sm px-4 py-3 text-xs text-muted-foreground">
           <p className="truncate">
             Licenza <span className="font-medium text-foreground">MIT</span> · ©{" "}
             {year}{" "}
             <span className="font-medium text-foreground">Dario Pratola</span>
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <a
               href="https://www.iubenda.com/privacy-policy/94157635"
-              className="iubenda-white iubenda-noiframe iubenda-embed iubenda-noiframe "
-              title="Privacy Policy "
+              className="iubenda-white iubenda-noiframe iubenda-embed"
+              title="Privacy Policy"
             >
-              {" "}
               Privacy Policy
             </a>
             <a
               href="https://www.iubenda.com/privacy-policy/94157635/cookie-policy"
-              className="iubenda-white iubenda-noiframe iubenda-embed iubenda-noiframe "
-              title="Cookie Policy "
+              className="iubenda-white iubenda-noiframe iubenda-embed"
+              title="Cookie Policy"
             >
-              {" "}
               Cookie Policy
             </a>
+            <CookieBannerLink />
             <a
               href="https://github.com/dariomayer/my-space"
               target="_blank"
